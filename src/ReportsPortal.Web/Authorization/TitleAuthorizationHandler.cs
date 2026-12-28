@@ -22,14 +22,13 @@ public class TitleAuthorizationHandler : AuthorizationHandler<OperationAuthoriza
         OperationAuthorizationRequirement requirement, Title resource)
     {
         var userId = context.User.FindFirstValue(ClaimTypes.NameIdentifier);
-        if (userId is null) return Task.CompletedTask;
-
         var isAdmin = context.User.IsInRole(Roles.Admin);
         var allowed = requirement.Name switch
         {
+            // View allows anonymous visitors (userId null) for public titles.
             "View" => TitlePermissions.CanView(resource, userId, isAdmin),
-            "Edit" => TitlePermissions.CanEdit(resource, userId, isAdmin),
-            "Delete" => TitlePermissions.CanDelete(resource, userId, isAdmin),
+            "Edit" => userId is not null && TitlePermissions.CanEdit(resource, userId, isAdmin),
+            "Delete" => userId is not null && TitlePermissions.CanDelete(resource, userId, isAdmin),
             _ => false
         };
         if (allowed) context.Succeed(requirement);

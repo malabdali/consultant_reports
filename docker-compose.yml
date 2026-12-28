@@ -1,5 +1,6 @@
 services:
   web:
+    image: malabdali/consultant-reports:latest
     build:
       context: .
       dockerfile: src/ReportsPortal.Web/Dockerfile
@@ -7,6 +8,10 @@ services:
       - "8080:8080"
     environment:
       ASPNETCORE_ENVIRONMENT: Production
+      # Source pulled from GitHub and built at container start.
+      REPO_URL: ${REPO_URL:-https://github.com/malabdali/consultant_reports.git}
+      REPO_BRANCH: ${REPO_BRANCH:-master}
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
       # Database password: provide via the host environment or a .env file, never in source control.
       DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in the environment or a .env file}
       Db__Host: ${DB_HOST:-master.thesmartcircuit.com}
@@ -18,7 +23,12 @@ services:
     volumes:
       # Uploaded files, data-protection keys and logs survive container restarts.
       - portal-storage:/app/storage
+      # Cached checkout and NuGet packages make restart rebuilds incremental.
+      - portal-src:/src
+      - portal-nuget:/root/.nuget
     restart: unless-stopped
 
 volumes:
   portal-storage:
+  portal-src:
+  portal-nuget:

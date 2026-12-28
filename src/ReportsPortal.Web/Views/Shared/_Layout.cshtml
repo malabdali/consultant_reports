@@ -3,6 +3,12 @@
     var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
     var culture = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
     var returnUrl = Context.Request.Path + Context.Request.QueryString;
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    // Anonymous visitors browsing public titles get a minimal navbar with a login
+    // button; auth pages (login/access denied) stay bare.
+    var showAnonymousNav = !isAuthenticated
+        && ViewContext.RouteData.Values["controller"]?.ToString() == "Home"
+        && ViewContext.RouteData.Values["action"]?.ToString() == "Index";
 }
 <!DOCTYPE html>
 <html lang="@culture" dir="@(isRtl ? "rtl" : "ltr")">
@@ -21,7 +27,23 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body class="bg-body-tertiary">
-@if (User.Identity?.IsAuthenticated == true)
+@if (showAnonymousNav)
+{
+    <nav class="navbar navbar-dark bg-primary shadow-sm sticky-top">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-semibold" asp-controller="Home" asp-action="Index">📊 @L["AppName"]</a>
+            <div class="d-flex gap-2">
+                <form method="post" asp-controller="Account" asp-action="SetLanguage" asp-route-returnUrl="@returnUrl" class="d-flex">
+                    <button type="submit" name="culture" value="@(culture == "ar" ? "en" : "ar")" class="btn btn-outline-light btn-sm">
+                        @(culture == "ar" ? "English" : "العربية")
+                    </button>
+                </form>
+                <a asp-controller="Account" asp-action="Login" class="btn btn-outline-light btn-sm">@L["Login"]</a>
+            </div>
+        </div>
+    </nav>
+}
+@if (isAuthenticated)
 {
     <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm sticky-top">
         <div class="container-fluid">
@@ -52,7 +74,7 @@
                         @(culture == "ar" ? "English" : "العربية")
                     </button>
                 </form>
-                <span class="navbar-text text-white-50 me-2 ms-2 small d-none d-lg-inline">@User.Identity.Name</span>
+                <span class="navbar-text text-white-50 me-2 ms-2 small d-none d-lg-inline">@User.Identity?.Name</span>
                 <form method="post" asp-controller="Account" asp-action="Logout" class="d-flex">
                     <button type="submit" class="btn btn-outline-light btn-sm">@L["Logout"]</button>
                 </form>

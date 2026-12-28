@@ -89,15 +89,23 @@ dotnet run --project src/ReportsPortal.Web
 `dotnet run --project src/ReportsPortal.Web -- seed-admin` creates the `Admin`/`User` roles
 and one administrator account from the `ADMIN_EMAIL` and `ADMIN_PASSWORD` environment
 variables, then exits. It is idempotent: if the user already exists, nothing changes.
-In Docker: `docker compose run --rm -e ADMIN_EMAIL=... -e ADMIN_PASSWORD=... web dotnet ReportsPortal.Web.dll seed-admin`.
+In Docker: `docker compose run --rm -e ADMIN_EMAIL=... -e ADMIN_PASSWORD=... web seed-admin`.
 
 ## Deployment — Docker Compose
 
 ```bash
 # .env file next to docker-compose.yml (not committed):
 #   DB_PASSWORD=...
+docker compose up -d        # pulls malabdali/consultant-reports:latest from Docker Hub
+# or build the image locally instead:
 docker compose up -d --build
 ```
+
+The image does **not** contain the application: at container start the entrypoint pulls
+the repository from GitHub (`REPO_URL`, branch `REPO_BRANCH`, default `master`), builds it
+with the .NET SDK and runs it. To deploy the latest code just restart the container:
+`docker compose restart web` — no image rebuild needed. The checkout and NuGet caches are
+kept in the `portal-src` and `portal-nuget` volumes so restart rebuilds are incremental.
 
 The app listens on port 8080. Uploaded files, Data Protection keys and logs live in the
 `portal-storage` named volume, so they survive restarts and rebuilds. Terminate TLS in a

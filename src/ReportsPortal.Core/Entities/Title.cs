@@ -10,7 +10,9 @@ public enum TitleVisibility
 {
     Private = 0,
     AllUsers = 1,
-    SelectedUsers = 2
+    SelectedUsers = 2,
+    /// <summary>Visible to everyone, including visitors without an account.</summary>
+    Public = 3
 }
 
 public class Title

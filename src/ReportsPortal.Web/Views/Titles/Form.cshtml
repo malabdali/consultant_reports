@@ -80,6 +80,8 @@
                             <label class="btn btn-outline-secondary" for="vis-private">🔒 @L["Private"]</label>
                             <input type="radio" class="btn-check" asp-for="Visibility" value="AllUsers" id="vis-all" />
                             <label class="btn btn-outline-secondary" for="vis-all">🌐 @L["AllUsers"]</label>
+                            <input type="radio" class="btn-check" asp-for="Visibility" value="Public" id="vis-public" />
+                            <label class="btn btn-outline-secondary" for="vis-public">🌍 @L["Public"]</label>
                             <input type="radio" class="btn-check" asp-for="Visibility" value="SelectedUsers" id="vis-selected" />
                             <label class="btn btn-outline-secondary" for="vis-selected">👥 @L["SelectedUsers"]</label>
                         </div>

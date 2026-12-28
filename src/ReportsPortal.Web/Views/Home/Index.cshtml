@@ -41,7 +41,10 @@
                     <div class="fs-2 mb-2">🗂️</div>
                     <p class="fw-semibold mb-1">@L["NoTitlesFound"]</p>
                     <p>@L["NoTitlesHint"]</p>
-                    <a asp-controller="Titles" asp-action="Create" class="btn btn-sm btn-primary">@L["AddTitle"]</a>
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <a asp-controller="Titles" asp-action="Create" class="btn btn-sm btn-primary">@L["AddTitle"]</a>
+                    }
                 </div>
             }
             @foreach (var group in Model.Groups)
@@ -106,7 +109,10 @@
                 </div>
             }
         </div>
-        <a asp-controller="Titles" asp-action="Create" class="btn btn-primary btn-sm mt-2">＋ @L["AddTitle"]</a>
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <a asp-controller="Titles" asp-action="Create" class="btn btn-primary btn-sm mt-2">＋ @L["AddTitle"]</a>
+        }
     </aside>
     <section class="flex-grow-1 portal-main">
         @if (Model.Selected is null)

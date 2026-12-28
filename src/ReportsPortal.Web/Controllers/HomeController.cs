@@ -17,16 +17,21 @@ public class HomeController(
     IAuthorizationService authorizationService) : Controller
 {
     [HttpGet]
+    [AllowAnonymous]
     public async Task<IActionResult> Index(string? search, TitleType? type, int? categoryId, string? ownerId, int? id, int? versionId)
     {
-        var userId = userManager.GetUserId(User)!;
+        var userId = userManager.GetUserId(User);
+        var isAuthenticated = userId is not null;
         var isAdmin = User.IsInRole(Roles.Admin);
 
+        // Anonymous visitors see only public titles.
         var visible = db.Titles.AsNoTracking()
-            .Where(t => isAdmin
-                        || t.OwnerId == userId
-                        || t.Visibility == TitleVisibility.AllUsers
-                        || (t.Visibility == TitleVisibility.SelectedUsers && t.Shares.Any(s => s.UserId == userId)));
+            .Where(t => t.Visibility == TitleVisibility.Public
+                        || (isAuthenticated
+                            && (isAdmin
+                                || t.OwnerId == userId
+                                || t.Visibility == TitleVisibility.AllUsers
+                                || (t.Visibility == TitleVisibility.SelectedUsers && t.Shares.Any(s => s.UserId == userId)))));
 
         var filtered = visible;
         if (!string.IsNullOrWhiteSpace(search))
@@ -47,7 +52,7 @@ public class HomeController(
                 OwnerName = t.Owner != null ? t.Owner.FullName : "",
                 Visibility = t.Visibility,
                 UpdatedAt = t.UpdatedAt,
-                CanEdit = isAdmin || t.OwnerId == userId,
+                CanEdit = isAuthenticated && (isAdmin || t.OwnerId == userId),
                 Versions = t.FileVersions
                     .OrderByDescending(v => v.VersionNumber)
                     .Select(v => new VersionListEntry(v.Id, v.VersionNumber, v.OriginalFileName, v.UploadedAt, v.IsCurrent))
@@ -91,7 +96,7 @@ public class HomeController(
                 CurrentFile = selectedVersion,
                 SelectedVersionId = versionId,
                 ViewingOldVersion = selectedVersion is { IsCurrent: false },
-                CanEdit = TitlePermissions.CanEdit(title, userId, isAdmin),
+                CanEdit = isAuthenticated && TitlePermissions.CanEdit(title, userId!, isAdmin),
                 HttpOnHttpsWarning = Request.IsHttps && title.Type == TitleType.Link
                                      && title.Url?.StartsWith("http://", StringComparison.OrdinalIgnoreCase) == true
             };

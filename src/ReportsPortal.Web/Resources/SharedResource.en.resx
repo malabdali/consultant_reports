@@ -23,6 +23,7 @@
   <data name="File" xml:space="preserve"><value>File</value></data>
   <data name="Private" xml:space="preserve"><value>Private</value></data>
   <data name="AllUsers" xml:space="preserve"><value>All users</value></data>
+  <data name="Public" xml:space="preserve"><value>Public (no login required)</value></data>
   <data name="SelectedUsers" xml:space="preserve"><value>Selected users</value></data>
   <data name="Name" xml:space="preserve"><value>Name</value></data>
   <data name="Description" xml:space="preserve"><value>Description</value></data>

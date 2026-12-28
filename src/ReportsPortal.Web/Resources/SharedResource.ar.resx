@@ -23,6 +23,7 @@
   <data name="File" xml:space="preserve"><value>ملف</value></data>
   <data name="Private" xml:space="preserve"><value>خاص</value></data>
   <data name="AllUsers" xml:space="preserve"><value>جميع المستخدمين</value></data>
+  <data name="Public" xml:space="preserve"><value>عام (بدون تسجيل دخول)</value></data>
   <data name="SelectedUsers" xml:space="preserve"><value>مستخدمون محددون</value></data>
   <data name="Name" xml:space="preserve"><value>الاسم</value></data>
   <data name="Description" xml:space="preserve"><value>الوصف</value></data>

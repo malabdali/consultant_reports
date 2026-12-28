@@ -139,6 +139,7 @@ public class TitlesController(
     // ---------- File serving (always through resource-based authorization) ----------
 
     [HttpGet]
+    [AllowAnonymous] // public titles are viewable without login; the policy check below decides
     public async Task<IActionResult> Content(int id, int? versionId = null)
     {
         var (title, version) = await LoadFileAsync(id, versionId);
@@ -160,6 +161,7 @@ public class TitlesController(
     }
 
     [HttpGet]
+    [AllowAnonymous]
     public async Task<IActionResult> Download(int id, int? versionId = null)
     {
         var (title, version) = await LoadFileAsync(id, versionId);
@@ -174,6 +176,7 @@ public class TitlesController(
     // ---------- Versions ----------
 
     [HttpGet]
+    [AllowAnonymous]
     public async Task<IActionResult> Versions(int id)
     {
         var title = await LoadTitleAsync(id);

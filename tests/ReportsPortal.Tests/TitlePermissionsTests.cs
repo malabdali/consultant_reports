@@ -52,6 +52,23 @@ public class TitlePermissionsTests
     }
 
     [Fact]
+    public void Anonymous_can_view_public_title_only()
+    {
+        Assert.True(TitlePermissions.CanView(MakeTitle("owner", TitleVisibility.Public), null, isAdmin: false));
+        Assert.False(TitlePermissions.CanView(MakeTitle("owner", TitleVisibility.Private), null, isAdmin: false));
+        Assert.False(TitlePermissions.CanView(MakeTitle("owner", TitleVisibility.AllUsers), null, isAdmin: false));
+        Assert.False(TitlePermissions.CanView(MakeTitle("owner", TitleVisibility.SelectedUsers, "friend"), null, isAdmin: false));
+    }
+
+    [Fact]
+    public void Logged_in_user_can_view_public_title_but_not_edit_it()
+    {
+        var title = MakeTitle("owner", TitleVisibility.Public);
+        Assert.True(TitlePermissions.CanView(title, "someone", isAdmin: false));
+        Assert.False(TitlePermissions.CanEdit(title, "someone", isAdmin: false));
+    }
+
+    [Fact]
     public void Admin_can_view_edit_and_delete_everything()
     {
         var title = MakeTitle("owner", TitleVisibility.Private);
