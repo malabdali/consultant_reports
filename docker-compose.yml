@@ -1,0 +1,24 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: src/ReportsPortal.Web/Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      # Database password: provide via the host environment or a .env file, never in source control.
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in the environment or a .env file}
+      Db__Host: ${DB_HOST:-master.thesmartcircuit.com}
+      Db__Port: ${DB_PORT:-30019}
+      Db__Database: ${DB_NAME:-jmcp}
+      Db__User: ${DB_USER:-jmcpUser}
+      Upload__StoragePath: /app/storage/uploads
+      DataProtection__KeysPath: /app/storage/keys
+    volumes:
+      # Uploaded files, data-protection keys and logs survive container restarts.
+      - portal-storage:/app/storage
+    restart: unless-stopped
+
+volumes:
+  portal-storage:

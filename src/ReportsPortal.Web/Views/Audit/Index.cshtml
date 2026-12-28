@@ -1,0 +1,73 @@
+@model List<AuditLog>
+@{
+    ViewData["Title"] = L["AuditLogTitle"].Value;
+    int page = ViewBag.Page, totalPages = ViewBag.TotalPages;
+    var actions = (List<string>)ViewBag.Actions;
+}
+<h1 class="h4 mb-3">@L["AuditLogTitle"]</h1>
+<form method="get" class="row g-2 mb-3">
+    <div class="col-auto">
+        <select name="action" class="form-select form-select-sm" onchange="this.form.submit()">
+            <option value="">@L["Action"]: @L["All"]</option>
+            @foreach (var a in actions)
+            {
+                <option value="@a" selected="@(ViewBag.FilterAction == a)">@a</option>
+            }
+        </select>
+    </div>
+    <div class="col-auto">
+        <div class="input-group input-group-sm">
+            <input type="search" name="user" value="@ViewBag.FilterUser" class="form-control" placeholder="@L["User"]" />
+            <button type="submit" class="btn btn-outline-secondary">🔍</button>
+        </div>
+    </div>
+</form>
+<div class="card border-0 shadow-sm">
+    @if (Model.Count == 0)
+    {
+        <div class="card-body text-center text-secondary py-5">
+            <div class="fs-2 mb-2">📋</div>
+            @L["NoData"]
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>@L["Date"]</th>
+                    <th>@L["User"]</th>
+                    <th>@L["Action"]</th>
+                    <th>@L["Entity"]</th>
+                    <th>@L["Details"]</th>
+                    <th>@L["IpAddress"]</th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var a in Model)
+                {
+                    <tr>
+                        <td class="text-nowrap">@a.CreatedAt.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                        <td dir="ltr">@a.UserName</td>
+                        <td><span class="badge text-bg-light border">@a.Action</span></td>
+                        <td>@a.EntityType @a.EntityId</td>
+                        <td class="text-truncate" style="max-width: 20rem;">@a.Details</td>
+                        <td dir="ltr">@a.IpAddress</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+@if (totalPages > 1)
+{
+    <nav class="d-flex align-items-center gap-3 mt-3">
+        <a class="btn btn-sm btn-outline-secondary @(page <= 1 ? "disabled" : "")"
+           asp-action="Index" asp-route-page="@(page - 1)" asp-route-action="@ViewBag.FilterAction" asp-route-user="@ViewBag.FilterUser">‹ @L["Previous"]</a>
+        <span class="small text-secondary">@string.Format(L["PageOf"].Value, page, totalPages)</span>
+        <a class="btn btn-sm btn-outline-secondary @(page >= totalPages ? "disabled" : "")"
+           asp-action="Index" asp-route-page="@(page + 1)" asp-route-action="@ViewBag.FilterAction" asp-route-user="@ViewBag.FilterUser">@L["Next"] ›</a>
+    </nav>
+}

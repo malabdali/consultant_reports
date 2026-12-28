@@ -1,0 +1,128 @@
+@model HomeViewModel
+@{
+    ViewData["Title"] = L["Home"].Value;
+    ViewData["FluidLayout"] = true;
+}
+<div class="d-flex portal-shell">
+    <aside class="portal-sidebar border-end bg-body p-3 d-flex flex-column">
+        <form method="get" asp-action="Index" class="mb-3">
+            <div class="input-group input-group-sm mb-2">
+                <input type="search" name="search" value="@Model.Search" class="form-control"
+                       placeholder="@L["SearchPlaceholder"]" aria-label="@L["Search"]" />
+                <button class="btn btn-outline-secondary" type="submit">🔍</button>
+            </div>
+            <details class="mb-1" @(Model.FilterType is not null || Model.FilterCategoryId is not null || Model.FilterOwnerId is not null ? "open" : null)>
+                <summary class="small text-secondary mb-2">@L["Filters"]</summary>
+                <select name="type" class="form-select form-select-sm mb-2" aria-label="@L["Type"]" onchange="this.form.submit()">
+                    <option value="">@L["Type"]: @L["All"]</option>
+                    <option value="Link" selected="@(Model.FilterType == TitleType.Link)">@L["Link"]</option>
+                    <option value="File" selected="@(Model.FilterType == TitleType.File)">@L["File"]</option>
+                </select>
+                <select name="categoryId" class="form-select form-select-sm mb-2" aria-label="@L["Category"]" onchange="this.form.submit()">
+                    <option value="">@L["Category"]: @L["All"]</option>
+                    @foreach (var c in Model.Categories)
+                    {
+                        <option value="@c.Value" selected="@(Model.FilterCategoryId?.ToString() == c.Value)">@c.Text</option>
+                    }
+                </select>
+                <select name="ownerId" class="form-select form-select-sm mb-2" aria-label="@L["Owner"]" onchange="this.form.submit()">
+                    <option value="">@L["Owner"]: @L["All"]</option>
+                    @foreach (var o in Model.Owners)
+                    {
+                        <option value="@o.Value" selected="@(Model.FilterOwnerId == o.Value)">@o.Text</option>
+                    }
+                </select>
+            </details>
+        </form>
+        <div class="flex-grow-1 overflow-auto">
+            @if (Model.Groups.Count == 0)
+            {
+                <div class="text-center text-secondary py-5 small">
+                    <div class="fs-2 mb-2">🗂️</div>
+                    <p class="fw-semibold mb-1">@L["NoTitlesFound"]</p>
+                    <p>@L["NoTitlesHint"]</p>
+                    <a asp-controller="Titles" asp-action="Create" class="btn btn-sm btn-primary">@L["AddTitle"]</a>
+                </div>
+            }
+            @foreach (var group in Model.Groups)
+            {
+                <div class="mb-3">
+                    <div class="text-uppercase text-secondary small fw-semibold px-2 mb-1">
+                        @(group.Key == "" ? L["Uncategorized"].Value : group.Key)
+                    </div>
+                    <ul class="nav nav-pills flex-column">
+                        @foreach (var item in group)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link py-1 px-2 d-flex align-items-center gap-2 @(Model.Selected?.Title.Id == item.Id ? "active" : "link-body-emphasis")"
+                                   asp-action="Index"
+                                   asp-route-id="@item.Id"
+                                   asp-route-search="@Model.Search"
+                                   asp-route-type="@Model.FilterType"
+                                   asp-route-categoryId="@Model.FilterCategoryId"
+                                   asp-route-ownerId="@Model.FilterOwnerId">
+                                    <span aria-hidden="true">@(item.Type == TitleType.Link ? "🔗" : "📄")</span>
+                                    <span class="text-truncate">@item.Name</span>
+                                    @if (item.Versions.Count > 1)
+                                    {
+                                        <span class="badge rounded-pill text-bg-light border ms-auto">@item.Versions.Count</span>
+                                    }
+                                </a>
+                                @if (item.Versions.Count > 1)
+                                {
+                                    <details class="version-subtree ms-4" @(Model.Selected?.Title.Id == item.Id ? "open" : null)>
+                                        <summary class="small text-secondary py-1">🕘 @L["Versions"]</summary>
+                                        <ul class="nav flex-column border-start ps-1">
+                                            @foreach (var v in item.Versions)
+                                            {
+                                                var isSelectedVersion = Model.Selected?.Title.Id == item.Id
+                                                    && (Model.Selected.SelectedVersionId == v.Id
+                                                        || (Model.Selected.SelectedVersionId is null && v.IsCurrent));
+                                                <li class="nav-item">
+                                                    <a class="nav-link py-0 px-2 small d-flex align-items-center gap-1 @(isSelectedVersion ? "active" : "link-body-emphasis")"
+                                                       asp-action="Index"
+                                                       asp-route-id="@item.Id"
+                                                       asp-route-versionId="@(v.IsCurrent ? null : v.Id)"
+                                                       asp-route-search="@Model.Search"
+                                                       asp-route-type="@Model.FilterType"
+                                                       asp-route-categoryId="@Model.FilterCategoryId"
+                                                       asp-route-ownerId="@Model.FilterOwnerId"
+                                                       title="@v.OriginalFileName – @v.UploadedAt.ToString("yyyy-MM-dd HH:mm")">
+                                                        <span>v@(v.VersionNumber)</span>
+                                                        <span class="text-truncate flex-grow-1">@v.OriginalFileName</span>
+                                                        @if (v.IsCurrent)
+                                                        {
+                                                            <span class="badge text-bg-success">@L["CurrentVersion"]</span>
+                                                        }
+                                                    </a>
+                                                </li>
+                                            }
+                                        </ul>
+                                    </details>
+                                }
+                            </li>
+                        }
+                    </ul>
+                </div>
+            }
+        </div>
+        <a asp-controller="Titles" asp-action="Create" class="btn btn-primary btn-sm mt-2">＋ @L["AddTitle"]</a>
+    </aside>
+    <section class="flex-grow-1 portal-main">
+        @if (Model.Selected is null)
+        {
+            <div class="h-100 d-flex flex-column align-items-center justify-content-center text-secondary">
+                <div class="display-3 mb-3">📊</div>
+                <h2 class="h5">@L["NoTitleSelected"]</h2>
+                <p>@L["SelectTitleHint"]</p>
+            </div>
+        }
+        else
+        {
+            <partial name="_Viewer" model="Model.Selected" />
+        }
+    </section>
+</div>
+@section Scripts {
+    <script src="~/js/viewer.js" asp-append-version="true"></script>
+}

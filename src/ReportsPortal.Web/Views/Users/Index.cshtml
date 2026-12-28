@@ -1,0 +1,51 @@
+@model List<UserListItem>
+@{
+    ViewData["Title"] = L["Users"].Value;
+}
+<div class="d-flex align-items-center mb-3">
+    <h1 class="h4 mb-0 me-auto">@L["Users"]</h1>
+    <a asp-action="Create" class="btn btn-primary btn-sm">＋ @L["AddUser"]</a>
+</div>
+<p class="text-secondary small">@L["LastLoginNote"]</p>
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+            <tr>
+                <th>@L["FullName"]</th>
+                <th>@L["Email"]</th>
+                <th>@L["Status"]</th>
+                <th>@L["IsAdmin"]</th>
+                <th>@L["CreatedAt"]</th>
+                <th class="text-end">@L["Actions"]</th>
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var u in Model)
+            {
+                <tr class="@(u.IsActive ? "" : "table-secondary")">
+                    <td>@u.FullName</td>
+                    <td dir="ltr">@u.Email</td>
+                    <td>
+                        <span class="badge @(u.IsActive ? "text-bg-success" : "text-bg-secondary")">
+                            @(u.IsActive ? L["Active"] : L["Inactive"])
+                        </span>
+                    </td>
+                    <td>@(u.IsAdmin ? "✔" : "")</td>
+                    <td>@u.CreatedAt.ToString("yyyy-MM-dd")</td>
+                    <td class="text-end">
+                        <a asp-action="Edit" asp-route-id="@u.Id" class="btn btn-sm btn-outline-primary">✎ @L["Edit"]</a>
+                        <a asp-action="ResetPassword" asp-route-id="@u.Id" class="btn btn-sm btn-outline-secondary">🔑 @L["ResetPassword"]</a>
+                        <form method="post" asp-action="SetActive" asp-route-id="@u.Id" class="d-inline">
+                            <input type="hidden" name="active" value="@((!u.IsActive).ToString())" />
+                            <button type="submit" class="btn btn-sm @(u.IsActive ? "btn-outline-danger" : "btn-outline-success")">
+                                @(u.IsActive ? L["Deactivate"] : L["Activate"])
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

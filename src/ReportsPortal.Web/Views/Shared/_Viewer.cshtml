@@ -1,0 +1,105 @@
+@model TitleViewerViewModel
+@{
+    var title = Model.Title;
+    var isPdf = Model.CurrentFile?.ContentType == "application/pdf";
+    var isHtmlFile = Model.CurrentFile?.ContentType == "text/html";
+    var contentUrl = Url.Action("Content", "Titles", new { id = title.Id, versionId = Model.SelectedVersionId });
+    var showLinkFrame = title.Type == TitleType.Link && !title.IframeBlocked && !Model.HttpOnHttpsWarning;
+}
+<div class="d-flex flex-column h-100">
+    <header class="d-flex flex-wrap align-items-center gap-2 border-bottom bg-body px-3 py-2">
+        <div class="me-auto">
+            <h1 class="h5 mb-0 d-flex align-items-center gap-2">
+                <span aria-hidden="true">@(title.Type == TitleType.Link ? "🔗" : "📄")</span>
+                @title.Name
+            </h1>
+            <div class="small text-secondary">
+                @if (title.Category is not null)
+                {
+                    <span class="badge text-bg-light border">@title.Category.Name</span>
+                }
+                @if (!string.IsNullOrEmpty(title.Description))
+                {
+                    <span>@title.Description</span>
+                }
+            </div>
+        </div>
+        <div class="btn-toolbar gap-2">
+            <button type="button" id="btn-fullscreen" class="btn btn-sm btn-outline-secondary" title="@L["FullScreen"]">⛶ @L["FullScreen"]</button>
+            @if (title.Type == TitleType.Link)
+            {
+                <a href="@title.Url" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary">↗ @L["OpenInNewTab"]</a>
+            }
+            else
+            {
+                <a href="@contentUrl" target="_blank" class="btn btn-sm btn-outline-secondary">↗ @L["OpenInNewTab"]</a>
+                <a asp-controller="Titles" asp-action="Download" asp-route-id="@title.Id" asp-route-versionId="@Model.SelectedVersionId" class="btn btn-sm btn-outline-secondary">⬇ @L["Download"]</a>
+                <a asp-controller="Titles" asp-action="Versions" asp-route-id="@title.Id" class="btn btn-sm btn-outline-secondary">🕘 @L["Versions"]</a>
+            }
+            @if (Model.CanEdit)
+            {
+                <a asp-controller="Titles" asp-action="Edit" asp-route-id="@title.Id" class="btn btn-sm btn-outline-primary">✎ @L["Edit"]</a>
+                <form method="post" asp-controller="Titles" asp-action="Delete" asp-route-id="@title.Id"
+                      onsubmit="return confirm('@L["ConfirmDeleteTitle"]');" class="d-inline">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">🗑 @L["Delete"]</button>
+                </form>
+            }
+        </div>
+    </header>
+    @if (Model.ViewingOldVersion && Model.CurrentFile is not null)
+    {
+        <div class="alert alert-warning border-0 rounded-0 py-2 mb-0 d-flex align-items-center gap-2 small">
+            🕘 @L["ViewingOldVersion"]
+            <strong>v@(Model.CurrentFile.VersionNumber) – @Model.CurrentFile.OriginalFileName</strong>
+            <a asp-controller="Home" asp-action="Index" asp-route-id="@title.Id" class="ms-auto">@L["BackToCurrentVersion"]</a>
+        </div>
+    }
+    <div id="viewer-area" class="flex-grow-1 position-relative bg-white">
+        @if (title.Type == TitleType.Link)
+        {
+            @if (showLinkFrame)
+            {
+                <div id="frame-loading" class="position-absolute top-50 start-50 translate-middle text-center text-secondary">
+                    <div class="spinner-border" role="status"></div>
+                    <div class="mt-2 small">@L["Loading"]</div>
+                </div>
+                <iframe src="@title.Url" class="viewer-frame" title="@title.Name"
+                        referrerpolicy="no-referrer" onload="document.getElementById('frame-loading')?.remove()"></iframe>
+            }
+            else
+            {
+                <div class="h-100 d-flex flex-column align-items-center justify-content-center text-center p-4">
+                    <div class="display-4 mb-3">🚫</div>
+                    <p class="text-secondary mb-3" style="max-width: 40rem;">
+                        @(Model.HttpOnHttpsWarning ? L["HttpOnHttpsWarning"] : L["IframeBlockedMessage"])
+                    </p>
+                    <a href="@title.Url" target="_blank" rel="noopener noreferrer" class="btn btn-primary">↗ @L["OpenInNewTab"]</a>
+                </div>
+            }
+        }
+        else if (Model.CurrentFile is null)
+        {
+            <div class="h-100 d-flex align-items-center justify-content-center text-secondary">@L["NoData"]</div>
+        }
+        else if (isHtmlFile)
+        {
+            <div id="frame-loading" class="position-absolute top-50 start-50 translate-middle text-center text-secondary">
+                <div class="spinner-border" role="status"></div>
+                <div class="mt-2 small">@L["Loading"]</div>
+            </div>
+            @* Sandboxed WITHOUT allow-same-origin: uploaded scripts run but can never reach the user's session. *@
+            <iframe src="@contentUrl" class="viewer-frame" title="@title.Name"
+                    sandbox="allow-scripts" onload="document.getElementById('frame-loading')?.remove()"></iframe>
+        }
+        else if (isPdf)
+        {
+            <div id="frame-loading" class="position-absolute top-50 start-50 translate-middle text-center text-secondary">
+                <div class="spinner-border" role="status"></div>
+                <div class="mt-2 small">@L["Loading"]</div>
+            </div>
+            @* Native browser PDF viewer: renders the uploaded file as-is (embedded fonts intact). *@
+            <iframe src="@contentUrl" class="viewer-frame" title="@title.Name"
+                    onload="document.getElementById('frame-loading')?.remove()"></iframe>
+        }
+    </div>
+</div>

@@ -1,0 +1,88 @@
+:root {
+    --portal-sidebar-width: 300px;
+    --portal-navbar-height: 56px;
+}
+
+.portal-shell {
+    height: calc(100vh - var(--portal-navbar-height));
+}
+
+.portal-sidebar {
+    width: var(--portal-sidebar-width);
+    flex-shrink: 0;
+    overflow: hidden;
+}
+
+.portal-main {
+    min-width: 0;
+    overflow: hidden;
+}
+
+.viewer-frame {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+    position: relative;
+    z-index: 1;
+    background: #fff;
+}
+
+#viewer-area:fullscreen {
+    background: #fff;
+}
+
+.version-subtree summary {
+    cursor: pointer;
+    list-style: none;
+}
+
+.version-subtree summary::before {
+    content: "▸ ";
+    font-size: .75em;
+}
+
+.version-subtree[open] summary::before {
+    content: "▾ ";
+}
+
+.dropzone {
+    border: 2px dashed var(--bs-border-color);
+    cursor: pointer;
+    transition: border-color .15s ease, background-color .15s ease;
+}
+
+.dropzone:hover,
+.dropzone:focus-visible,
+.dropzone.dragover {
+    border-color: var(--bs-primary);
+    background-color: var(--bs-primary-bg-subtle);
+}
+
+/* Responsive: collapse the sidebar into a top block on small screens */
+@media (max-width: 991.98px) {
+    .portal-shell {
+        flex-direction: column;
+        height: auto;
+        min-height: calc(100vh - var(--portal-navbar-height));
+    }
+
+    .portal-sidebar {
+        width: 100%;
+        border-end: 0;
+        border-bottom: 1px solid var(--bs-border-color);
+    }
+
+    .portal-sidebar .flex-grow-1 {
+        max-height: 40vh;
+    }
+
+    .portal-main {
+        min-height: 60vh;
+    }
+
+    .viewer-frame,
+    #viewer-area {
+        min-height: 60vh;
+    }
+}
