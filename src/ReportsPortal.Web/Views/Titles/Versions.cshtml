@@ -45,6 +45,11 @@
                                 <input type="hidden" name="versionId" value="@v.Id" />
                                 <button type="submit" class="btn btn-sm btn-outline-primary">↩ @L["RestoreVersion"]</button>
                             </form>
+                            <form method="post" asp-action="DeleteVersion" asp-route-id="@Model.Title.Id" class="d-inline"
+                                  onsubmit="return confirm('@L["ConfirmDeleteVersion"]');">
+                                <input type="hidden" name="versionId" value="@v.Id" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger">🗑 @L["DeleteVersion"]</button>
+                            </form>
                         }
                     </td>
                 </tr>

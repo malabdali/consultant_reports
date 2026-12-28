@@ -65,6 +65,9 @@
   <data name="InvalidHost" xml:space="preserve"><value>أدخل اسم مضيف صحيحًا.</value></data>
   <data name="TitleDeleted" xml:space="preserve"><value>تم حذف العنوان.</value></data>
   <data name="VersionRestored" xml:space="preserve"><value>أصبح الإصدار المحدد هو الحالي.</value></data>
+  <data name="VersionDeleted" xml:space="preserve"><value>تم حذف الإصدار.</value></data>
+  <data name="DeleteVersion" xml:space="preserve"><value>حذف</value></data>
+  <data name="ConfirmDeleteVersion" xml:space="preserve"><value>حذف هذا الإصدار نهائيًا؟ لا يمكن استعادة الملف.</value></data>
   <data name="UserCreated" xml:space="preserve"><value>تم إنشاء المستخدم.</value></data>
   <data name="UserUpdated" xml:space="preserve"><value>تم تحديث المستخدم.</value></data>
   <data name="UserActivated" xml:space="preserve"><value>تم تفعيل المستخدم.</value></data>

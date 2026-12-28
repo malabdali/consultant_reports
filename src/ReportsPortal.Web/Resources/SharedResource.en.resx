@@ -65,6 +65,9 @@
   <data name="InvalidHost" xml:space="preserve"><value>Enter a valid host name.</value></data>
   <data name="TitleDeleted" xml:space="preserve"><value>The title was deleted.</value></data>
   <data name="VersionRestored" xml:space="preserve"><value>The selected version is now current.</value></data>
+  <data name="VersionDeleted" xml:space="preserve"><value>The version was deleted.</value></data>
+  <data name="DeleteVersion" xml:space="preserve"><value>Delete</value></data>
+  <data name="ConfirmDeleteVersion" xml:space="preserve"><value>Delete this version permanently? The file cannot be recovered.</value></data>
   <data name="UserCreated" xml:space="preserve"><value>The user was created.</value></data>
   <data name="UserUpdated" xml:space="preserve"><value>The user was updated.</value></data>
   <data name="UserActivated" xml:space="preserve"><value>The user was activated.</value></data>

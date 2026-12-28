@@ -213,6 +213,31 @@ public class TitlesController(
         return RedirectToAction(nameof(Versions), new { id });
     }
 
+    [HttpPost]
+    public async Task<IActionResult> DeleteVersion(int id, int versionId)
+    {
+        var title = await LoadTitleAsync(id);
+        if (title is null) return NotFound();
+        if (!await AuthorizeAsync(title, TitleOperations.PolicyPrefix + "Edit")) return Forbid();
+
+        var target = title.FileVersions.FirstOrDefault(v => v.Id == versionId);
+        if (target is null) return NotFound();
+        // The current version stays; restore another version first to delete this one.
+        if (target.IsCurrent) return BadRequest();
+
+        title.FileVersions.Remove(target);
+        db.Remove(target);
+        await db.SaveChangesAsync();
+        fileStorage.Delete(target.StoredFileName);
+
+        await audit.LogAsync(AuditActions.FileVersionDeleted, userManager.GetUserId(User), User.Identity?.Name ?? "",
+            nameof(Title), title.Id.ToString(), $"Version {target.VersionNumber} – {target.OriginalFileName}",
+            HttpContext.Connection.RemoteIpAddress?.ToString());
+
+        TempData["Success"] = "VersionDeleted";
+        return RedirectToAction(nameof(Versions), new { id });
+    }
+
     // ---------- Helpers ----------
 
     private Task<Title?> LoadTitleAsync(int id) =>

@@ -14,6 +14,7 @@ public static class AuditActions
     public const string TitleUpdated = "TitleUpdated";
     public const string TitleDeleted = "TitleDeleted";
     public const string FileVersionRestored = "FileVersionRestored";
+    public const string FileVersionDeleted = "FileVersionDeleted";
 }
 
 public interface IAuditService
