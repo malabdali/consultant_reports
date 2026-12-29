@@ -18,7 +18,7 @@ public class HomeController(
 {
     [HttpGet]
     [AllowAnonymous]
-    public async Task<IActionResult> Index(string? search, TitleType? type, int? categoryId, string? ownerId, int? id, int? versionId)
+    public async Task<IActionResult> Index(string? search, TitleType? type, int? categoryId, int? id, int? versionId)
     {
         var userId = userManager.GetUserId(User);
         var isAuthenticated = userId is not null;
@@ -38,7 +38,6 @@ public class HomeController(
             filtered = filtered.Where(t => t.Name.Contains(search) || (t.Description != null && t.Description.Contains(search)));
         if (type is not null) filtered = filtered.Where(t => t.Type == type);
         if (categoryId is not null) filtered = filtered.Where(t => t.CategoryId == categoryId);
-        if (!string.IsNullOrWhiteSpace(ownerId)) filtered = filtered.Where(t => t.OwnerId == ownerId);
 
         var items = await filtered
             .Select(t => new TitleListItem
@@ -68,12 +67,9 @@ public class HomeController(
             Search = search,
             FilterType = type,
             FilterCategoryId = categoryId,
-            FilterOwnerId = ownerId,
             Groups = items.GroupBy(t => t.CategoryName ?? "").OrderBy(g => g.Key == "").ThenBy(g => g.Key).ToList(),
             Categories = await db.Categories.AsNoTracking().OrderBy(c => c.DisplayOrder).ThenBy(c => c.Name)
-                .Select(c => new SelectListItem(c.Name, c.Id.ToString())).ToListAsync(),
-            Owners = await visible.Select(t => t.Owner!).Distinct().OrderBy(u => u.FullName)
-                .Select(u => new SelectListItem(u.FullName, u.Id)).ToListAsync()
+                .Select(c => new SelectListItem(c.Name, c.Id.ToString())).ToListAsync()
         };
 
         if (id is not null)

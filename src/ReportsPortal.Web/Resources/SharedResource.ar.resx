@@ -4,7 +4,7 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <data name="AppName" xml:space="preserve"><value>بوابة تقارير المستشارين</value></data>
+  <data name="AppName" xml:space="preserve"><value>قاعدة بيانات الاستشاري</value></data>
   <data name="Login" xml:space="preserve"><value>تسجيل الدخول</value></data>
   <data name="Logout" xml:space="preserve"><value>تسجيل الخروج</value></data>
   <data name="Email" xml:space="preserve"><value>البريد الإلكتروني</value></data>
@@ -98,6 +98,7 @@
   <data name="NewTitle" xml:space="preserve"><value>عنوان جديد</value></data>
   <data name="DragDropHint" xml:space="preserve"><value>اسحب الملف وأفلته هنا، أو انقر للاختيار</value></data>
   <data name="Banner" xml:space="preserve"><value>صورة الغلاف</value></data>
+  <data name="ToggleSidebar" xml:space="preserve"><value>إظهار/إخفاء اللوحة الجانبية</value></data>
   <data name="BannerHint" xml:space="preserve"><value>صورة اختيارية تظهر على بطاقة الصفحة الرئيسية. المقبول: ‎.png و ‎.jpg و ‎.webp و ‎.gif — بحد أقصى 5 ميغابايت.</value></data>
   <data name="RemoveBanner" xml:space="preserve"><value>إزالة الغلاف الحالي</value></data>
   <data name="InvalidImage" xml:space="preserve"><value>يجب أن يكون الغلاف صورة صالحة (‎.png أو ‎.jpg أو ‎.webp أو ‎.gif).</value></data>

@@ -31,7 +31,7 @@
 {
     <nav class="navbar navbar-dark bg-primary shadow-sm sticky-top">
         <div class="container-fluid">
-            <a class="navbar-brand fw-semibold" asp-controller="Home" asp-action="Index">📊 @L["AppName"]</a>
+            <a class="navbar-brand fw-semibold" asp-controller="Home" asp-action="Index" asp-route-id="">📊 @L["AppName"]</a>
             <div class="d-flex gap-2">
                 <form method="post" asp-controller="Account" asp-action="SetLanguage" asp-route-returnUrl="@returnUrl" class="d-flex">
                     <button type="submit" name="culture" value="@(culture == "ar" ? "en" : "ar")" class="btn btn-outline-light btn-sm">
@@ -47,14 +47,14 @@
 {
     <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm sticky-top">
         <div class="container-fluid">
-            <a class="navbar-brand fw-semibold" asp-controller="Home" asp-action="Index">📊 @L["AppName"]</a>
+            <a class="navbar-brand fw-semibold" asp-controller="Home" asp-action="Index" asp-route-id="">📊 @L["AppName"]</a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#topNav"
                     aria-controls="topNav" aria-expanded="false">
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="topNav">
                 <ul class="navbar-nav me-auto">
-                    <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">@L["Home"]</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index" asp-route-id="">@L["Home"]</a></li>
                     <li class="nav-item"><a class="nav-link" asp-controller="Titles" asp-action="Create">@L["AddTitle"]</a></li>
                     @if (User.IsInRole(Roles.Admin))
                     {

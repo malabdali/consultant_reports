@@ -73,11 +73,9 @@ public class HomeViewModel
     public string? Search { get; set; }
     public TitleType? FilterType { get; set; }
     public int? FilterCategoryId { get; set; }
-    public string? FilterOwnerId { get; set; }
 
     public List<IGrouping<string, TitleListItem>> Groups { get; set; } = [];
     public List<SelectListItem> Categories { get; set; } = [];
-    public List<SelectListItem> Owners { get; set; } = [];
 
     public TitleViewerViewModel? Selected { get; set; }
 }

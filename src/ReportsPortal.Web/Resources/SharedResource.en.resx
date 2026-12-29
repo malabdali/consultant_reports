@@ -4,7 +4,7 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <data name="AppName" xml:space="preserve"><value>Consultant Reports Portal</value></data>
+  <data name="AppName" xml:space="preserve"><value>قاعدة بيانات الاستشاري</value></data>
   <data name="Login" xml:space="preserve"><value>Log in</value></data>
   <data name="Logout" xml:space="preserve"><value>Log out</value></data>
   <data name="Email" xml:space="preserve"><value>Email</value></data>
@@ -98,6 +98,7 @@
   <data name="NewTitle" xml:space="preserve"><value>New title</value></data>
   <data name="DragDropHint" xml:space="preserve"><value>Drag and drop a file here, or click to choose</value></data>
   <data name="Banner" xml:space="preserve"><value>Banner image</value></data>
+  <data name="ToggleSidebar" xml:space="preserve"><value>Show/hide side panel</value></data>
   <data name="BannerHint" xml:space="preserve"><value>Optional picture shown on the home page card. Accepted: .png, .jpg, .webp, .gif — up to 5 MB.</value></data>
   <data name="RemoveBanner" xml:space="preserve"><value>Remove current banner</value></data>
   <data name="InvalidImage" xml:space="preserve"><value>The banner must be a valid image (.png, .jpg, .webp or .gif).</value></data>

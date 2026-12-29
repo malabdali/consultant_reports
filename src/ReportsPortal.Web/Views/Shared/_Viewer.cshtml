@@ -25,6 +25,8 @@
             </div>
         </div>
         <div class="btn-toolbar gap-2">
+            <button type="button" class="btn btn-sm btn-outline-secondary" title="@L["ToggleSidebar"]"
+                    onclick="document.getElementById('portal-sidebar')?.classList.toggle('d-none')">☰</button>
             <button type="button" id="btn-fullscreen" class="btn btn-sm btn-outline-secondary" title="@L["FullScreen"]">⛶ @L["FullScreen"]</button>
             @if (title.Type == TitleType.Link)
             {
