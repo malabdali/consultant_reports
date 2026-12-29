@@ -29,6 +29,9 @@ public class Title
     public bool IframeBlocked { get; set; }
     public string? IframeCheckDetail { get; set; }
 
+    /// <summary>Stored file name of the optional banner image shown on the home page card.</summary>
+    public string? BannerFileName { get; set; }
+
     public TitleVisibility Visibility { get; set; } = TitleVisibility.Private;
     public string OwnerId { get; set; } = string.Empty;
     public ApplicationUser? Owner { get; set; }

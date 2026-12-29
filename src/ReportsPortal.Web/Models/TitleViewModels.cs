@@ -36,6 +36,11 @@ public class TitleFormViewModel
     [Display(Name = "File")]
     public IFormFile? File { get; set; }
 
+    [Display(Name = "Banner")]
+    public IFormFile? Banner { get; set; }
+    public bool RemoveBanner { get; set; }
+    public bool HasBanner { get; set; }
+
     public bool HasExistingFile { get; set; }
     public string? ExistingFileName { get; set; }
     public string? IframeWarning { get; set; }
@@ -48,6 +53,8 @@ public class TitleListItem
 {
     public int Id { get; set; }
     public string Name { get; set; } = string.Empty;
+    public string? Description { get; set; }
+    public bool HasBanner { get; set; }
     public TitleType Type { get; set; }
     public string? CategoryName { get; set; }
     public int? CategoryId { get; set; }

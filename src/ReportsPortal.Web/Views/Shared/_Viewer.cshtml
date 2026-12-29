@@ -54,6 +54,30 @@
             <a asp-controller="Home" asp-action="Index" asp-route-id="@title.Id" class="ms-auto">@L["BackToCurrentVersion"]</a>
         </div>
     }
+    @if (title.Type == TitleType.File && title.FileVersions.Count > 1)
+    {
+        <details class="border-bottom bg-body-tertiary px-3 py-1 small">
+            <summary class="text-secondary py-1">🕘 @L["Versions"] (@title.FileVersions.Count)</summary>
+            <ul class="list-unstyled mb-2 mt-1">
+                @foreach (var v in title.FileVersions.OrderByDescending(x => x.VersionNumber))
+                {
+                    var isSelected = Model.SelectedVersionId == v.Id || (Model.SelectedVersionId is null && v.IsCurrent);
+                    <li class="py-1 d-flex align-items-center gap-2">
+                        <a class="@(isSelected ? "fw-semibold" : "")"
+                           asp-controller="Home" asp-action="Index"
+                           asp-route-id="@title.Id" asp-route-versionId="@(v.IsCurrent ? null : v.Id)">
+                            v@(v.VersionNumber) – @v.OriginalFileName
+                        </a>
+                        <span class="text-secondary">@v.UploadedAt.ToString("yyyy-MM-dd HH:mm") UTC</span>
+                        @if (v.IsCurrent)
+                        {
+                            <span class="badge text-bg-success">@L["CurrentVersion"]</span>
+                        }
+                    </li>
+                }
+            </ul>
+        </details>
+    }
     <div id="viewer-area" class="flex-grow-1 position-relative bg-white">
         @if (title.Type == TitleType.Link)
         {

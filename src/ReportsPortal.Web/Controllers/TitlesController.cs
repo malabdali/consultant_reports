@@ -81,7 +81,8 @@ public class TitlesController(
             Visibility = title.Visibility,
             SelectedUserIds = title.Shares.Select(s => s.UserId).ToList(),
             HasExistingFile = current is not null,
-            ExistingFileName = current?.OriginalFileName
+            ExistingFileName = current?.OriginalFileName,
+            HasBanner = title.BannerFileName is not null
         };
         await PopulateListsAsync(model);
         return View("Form", model);
@@ -124,6 +125,7 @@ public class TitlesController(
         if (!await AuthorizeAsync(title, TitleOperations.PolicyPrefix + "Delete")) return Forbid();
 
         var storedFiles = title.FileVersions.Select(v => v.StoredFileName).ToList();
+        if (title.BannerFileName is not null) storedFiles.Add(title.BannerFileName);
         db.Titles.Remove(title);
         await db.SaveChangesAsync();
         foreach (var stored in storedFiles) fileStorage.Delete(stored);
@@ -137,6 +139,55 @@ public class TitlesController(
     }
 
     // ---------- File serving (always through resource-based authorization) ----------
+
+    [HttpGet]
+    [AllowAnonymous]
+    public async Task<IActionResult> Banner(int id)
+    {
+        var title = await LoadTitleAsync(id);
+        if (title?.BannerFileName is null) return NotFound();
+        if (!await AuthorizeAsync(title, TitleOperations.PolicyPrefix + "View")) return Forbid();
+
+        var stream = fileStorage.Open(title.BannerFileName);
+        if (stream is null) return NotFound();
+
+        Response.Headers.XContentTypeOptions = "nosniff";
+        return File(stream, BannerContentType(Path.GetExtension(title.BannerFileName)));
+    }
+
+    private static string BannerContentType(string extension) => extension.ToLowerInvariant() switch
+    {
+        ".png" => "image/png",
+        ".webp" => "image/webp",
+        ".gif" => "image/gif",
+        _ => "image/jpeg"
+    };
+
+    // (extension, magic bytes) pairs accepted for banner images.
+    private static readonly (string Extension, byte[] Magic)[] BannerSignatures =
+    [
+        (".png", [0x89, 0x50, 0x4E, 0x47]),
+        (".jpg", [0xFF, 0xD8, 0xFF]),
+        (".jpeg", [0xFF, 0xD8, 0xFF]),
+        (".webp", [0x52, 0x49, 0x46, 0x46]),
+        (".gif", [0x47, 0x49, 0x46, 0x38])
+    ];
+
+    private const long MaxBannerBytes = 5 * 1024 * 1024;
+
+    private static string? ValidateBanner(IFormFile banner)
+    {
+        var extension = Path.GetExtension(banner.FileName).ToLowerInvariant();
+        var signature = BannerSignatures.FirstOrDefault(s => s.Extension == extension);
+        if (signature.Magic is null) return "InvalidImage";
+        if (banner.Length is <= 0 or > MaxBannerBytes) return "FileTooLarge";
+
+        using var stream = banner.OpenReadStream();
+        var header = new byte[signature.Magic.Length];
+        return stream.Read(header, 0, header.Length) == header.Length && header.SequenceEqual(signature.Magic)
+            ? null
+            : "InvalidImage";
+    }
 
     [HttpGet]
     [AllowAnonymous] // public titles are viewable without login; the policy check below decides
@@ -269,6 +320,9 @@ public class TitlesController(
 
     private async Task ValidateFormAsync(TitleFormViewModel model, Title? existing)
     {
+        if (model.Banner is not null && ValidateBanner(model.Banner) is { } bannerError)
+            ModelState.AddModelError(nameof(model.Banner), bannerError);
+
         if (model.Type == TitleType.Link)
         {
             if (string.IsNullOrWhiteSpace(model.Url))
@@ -323,6 +377,20 @@ public class TitlesController(
 
     private async Task ApplyFormAsync(Title title, TitleFormViewModel model)
     {
+        if (model.Banner is not null)
+        {
+            await using var bannerStream = model.Banner.OpenReadStream();
+            var newBanner = await fileStorage.SaveAsync(bannerStream,
+                Path.GetExtension(model.Banner.FileName).ToLowerInvariant(), HttpContext.RequestAborted);
+            if (title.BannerFileName is not null) fileStorage.Delete(title.BannerFileName);
+            title.BannerFileName = newBanner;
+        }
+        else if (model.RemoveBanner && title.BannerFileName is not null)
+        {
+            fileStorage.Delete(title.BannerFileName);
+            title.BannerFileName = null;
+        }
+
         title.Name = model.Name.Trim();
         title.Description = string.IsNullOrWhiteSpace(model.Description) ? null : model.Description.Trim();
         title.CategoryId = model.CategoryId;

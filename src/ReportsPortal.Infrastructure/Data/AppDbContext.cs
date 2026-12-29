@@ -45,6 +45,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
             e.Property(t => t.Description).HasMaxLength(2000);
             e.Property(t => t.Url).HasMaxLength(2048);
             e.Property(t => t.IframeCheckDetail).HasMaxLength(500);
+            e.Property(t => t.BannerFileName).HasMaxLength(300);
             e.HasOne(t => t.Owner).WithMany(u => u.OwnedTitles)
                 .HasForeignKey(t => t.OwnerId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne(t => t.Category).WithMany(c => c.Titles)

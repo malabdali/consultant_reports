@@ -97,6 +97,10 @@
   <data name="EditTitle" xml:space="preserve"><value>تعديل العنوان</value></data>
   <data name="NewTitle" xml:space="preserve"><value>عنوان جديد</value></data>
   <data name="DragDropHint" xml:space="preserve"><value>اسحب الملف وأفلته هنا، أو انقر للاختيار</value></data>
+  <data name="Banner" xml:space="preserve"><value>صورة الغلاف</value></data>
+  <data name="BannerHint" xml:space="preserve"><value>صورة اختيارية تظهر على بطاقة الصفحة الرئيسية. المقبول: ‎.png و ‎.jpg و ‎.webp و ‎.gif — بحد أقصى 5 ميغابايت.</value></data>
+  <data name="RemoveBanner" xml:space="preserve"><value>إزالة الغلاف الحالي</value></data>
+  <data name="InvalidImage" xml:space="preserve"><value>يجب أن يكون الغلاف صورة صالحة (‎.png أو ‎.jpg أو ‎.webp أو ‎.gif).</value></data>
   <data name="SelfContainedHint" xml:space="preserve"><value>يجب أن تكون ملفات HTML مكتفية ذاتيًا: CSS و JavaScript والصور مضمنة في الملف أو من CDN. تُحوَّل أرشيفات الويب (‎.mhtml/‎.mht) تلقائيًا إلى HTML مكتفٍ ذاتيًا. المقبول: ‎.html و ‎.htm و ‎.pdf و ‎.mhtml و ‎.mht — بحد أقصى {0} ميغابايت.</value></data>
   <data name="Preview" xml:space="preserve"><value>معاينة</value></data>
   <data name="PreviewHint" xml:space="preserve"><value>معاينة قبل الحفظ</value></data>

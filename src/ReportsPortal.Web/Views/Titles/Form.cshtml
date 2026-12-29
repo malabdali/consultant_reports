@@ -74,6 +74,24 @@
                     </div>
 
                     <div class="mb-3">
+                        <label asp-for="Banner" class="form-label">@L["Banner"]</label>
+                        @if (Model.HasBanner)
+                        {
+                            <div class="mb-2">
+                                <img src="@Url.Action("Banner", "Titles", new { id = Model.Id })" alt="@L["Banner"]"
+                                     class="rounded border" style="max-height: 6rem; max-width: 100%;" />
+                                <div class="form-check mt-1">
+                                    <input asp-for="RemoveBanner" class="form-check-input" />
+                                    <label asp-for="RemoveBanner" class="form-check-label small">@L["RemoveBanner"]</label>
+                                </div>
+                            </div>
+                        }
+                        <input asp-for="Banner" type="file" class="form-control" accept=".png,.jpg,.jpeg,.webp,.gif" />
+                        <div class="form-text">@L["BannerHint"]</div>
+                        <span asp-validation-for="Banner" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
                         <label class="form-label d-block">@L["Visibility"]</label>
                         <div class="btn-group w-100" role="group">
                             <input type="radio" class="btn-check" asp-for="Visibility" value="Private" id="vis-private" />

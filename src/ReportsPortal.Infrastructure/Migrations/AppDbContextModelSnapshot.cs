@@ -390,6 +390,10 @@ namespace ReportsPortal.Infrastructure.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("BannerFileName")
+                        .HasMaxLength(300)
+                        .HasColumnType("varchar(300)");
+
                     b.Property<int?>("CategoryId")
                         .HasColumnType("int");
 

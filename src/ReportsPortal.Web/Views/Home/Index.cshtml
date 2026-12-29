@@ -3,6 +3,96 @@
     ViewData["Title"] = L["Home"].Value;
     ViewData["FluidLayout"] = true;
 }
+@if (Model.Selected is null)
+{
+    <div class="container py-4">
+        <form method="get" asp-action="Index" class="row g-2 align-items-center mb-4">
+            <div class="col-12 col-md">
+                <div class="input-group">
+                    <input type="search" name="search" value="@Model.Search" class="form-control"
+                           placeholder="@L["SearchPlaceholder"]" aria-label="@L["Search"]" />
+                    <button class="btn btn-outline-secondary" type="submit">🔍</button>
+                </div>
+            </div>
+            <div class="col-6 col-md-auto">
+                <select name="type" class="form-select" aria-label="@L["Type"]" onchange="this.form.submit()">
+                    <option value="">@L["Type"]: @L["All"]</option>
+                    <option value="Link" selected="@(Model.FilterType == TitleType.Link)">@L["Link"]</option>
+                    <option value="File" selected="@(Model.FilterType == TitleType.File)">@L["File"]</option>
+                </select>
+            </div>
+            <div class="col-6 col-md-auto">
+                <select name="categoryId" class="form-select" aria-label="@L["Category"]" onchange="this.form.submit()">
+                    <option value="">@L["Category"]: @L["All"]</option>
+                    @foreach (var c in Model.Categories)
+                    {
+                        <option value="@c.Value" selected="@(Model.FilterCategoryId?.ToString() == c.Value)">@c.Text</option>
+                    }
+                </select>
+            </div>
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <div class="col-12 col-md-auto">
+                    <a asp-controller="Titles" asp-action="Create" class="btn btn-primary w-100">＋ @L["AddTitle"]</a>
+                </div>
+            }
+        </form>
+
+        @if (Model.Groups.Count == 0)
+        {
+            <div class="text-center text-secondary py-5">
+                <div class="fs-1 mb-2">🗂️</div>
+                <p class="fw-semibold mb-1">@L["NoTitlesFound"]</p>
+                <p class="small">@L["NoTitlesHint"]</p>
+            </div>
+        }
+        @foreach (var group in Model.Groups)
+        {
+            <section class="mb-4">
+                <h2 class="h5 border-bottom pb-2 mb-3">
+                    🗂️ @(group.Key == "" ? L["Uncategorized"].Value : group.Key)
+                </h2>
+                <div class="row g-3">
+                    @foreach (var item in group)
+                    {
+                        <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                            <a class="card h-100 shadow-sm text-decoration-none title-card"
+                               asp-action="Index" asp-route-id="@item.Id">
+                                @if (item.HasBanner)
+                                {
+                                    <img src="@Url.Action("Banner", "Titles", new { id = item.Id })"
+                                         class="card-img-top title-card-banner" alt="@item.Name" loading="lazy" />
+                                }
+                                else
+                                {
+                                    <div class="card-img-top title-card-banner title-card-placeholder d-flex align-items-center justify-content-center">
+                                        <span class="display-5" aria-hidden="true">@(item.Type == TitleType.Link ? "🔗" : "📄")</span>
+                                    </div>
+                                }
+                                <div class="card-body py-2 px-3">
+                                    <div class="fw-semibold text-body text-truncate">@item.Name</div>
+                                    @if (!string.IsNullOrEmpty(item.Description))
+                                    {
+                                        <div class="small text-secondary title-card-description">@item.Description</div>
+                                    }
+                                </div>
+                                <div class="card-footer bg-transparent small text-secondary d-flex align-items-center py-1 px-3">
+                                    <span>@item.UpdatedAt.ToString("yyyy-MM-dd")</span>
+                                    @if (item.Versions.Count > 0)
+                                    {
+                                        <span class="badge rounded-pill text-bg-light border ms-auto">🕘 @item.Versions.Count</span>
+                                    }
+                                </div>
+                            </a>
+                        </div>
+                    }
+                </div>
+            </section>
+        }
+    </div>
+}
+else
+{
 <div class="d-flex portal-shell">
     <aside class="portal-sidebar border-end bg-body p-3 d-flex flex-column">
         <form method="get" asp-action="Index" class="mb-3">
@@ -115,20 +205,10 @@
         }
     </aside>
     <section class="flex-grow-1 portal-main">
-        @if (Model.Selected is null)
-        {
-            <div class="h-100 d-flex flex-column align-items-center justify-content-center text-secondary">
-                <div class="display-3 mb-3">📊</div>
-                <h2 class="h5">@L["NoTitleSelected"]</h2>
-                <p>@L["SelectTitleHint"]</p>
-            </div>
-        }
-        else
-        {
-            <partial name="_Viewer" model="Model.Selected" />
-        }
+        <partial name="_Viewer" model="Model.Selected" />
     </section>
 </div>
+}
 @section Scripts {
     <script src="~/js/viewer.js" asp-append-version="true"></script>
 }

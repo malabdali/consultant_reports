@@ -45,6 +45,8 @@ public class HomeController(
             {
                 Id = t.Id,
                 Name = t.Name,
+                Description = t.Description,
+                HasBanner = t.BannerFileName != null,
                 Type = t.Type,
                 CategoryId = t.CategoryId,
                 CategoryName = t.Category != null ? t.Category.Name : null,
