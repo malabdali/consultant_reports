@@ -1,6 +1,57 @@
 :root {
     --portal-sidebar-width: 300px;
     --portal-navbar-height: 56px;
+    /* Applus brand palette */
+    --brand-orange: #ff6600;
+    --brand-orange-dark: #e05500;
+    --brand-gray: #6e6259;
+    --brand-gray-dark: #4e453e;
+}
+
+body {
+    font-family: "Cairo", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+/* ---------- Branded navbar & buttons ---------- */
+.navbar.bg-primary {
+    background: linear-gradient(90deg, var(--brand-gray-dark), var(--brand-gray)) !important;
+    border-bottom: 3px solid var(--brand-orange);
+}
+
+.btn-primary {
+    --bs-btn-bg: var(--brand-orange);
+    --bs-btn-border-color: var(--brand-orange);
+    --bs-btn-hover-bg: var(--brand-orange-dark);
+    --bs-btn-hover-border-color: var(--brand-orange-dark);
+    --bs-btn-active-bg: var(--brand-orange-dark);
+    --bs-btn-active-border-color: var(--brand-orange-dark);
+}
+
+.btn-outline-primary {
+    --bs-btn-color: var(--brand-orange);
+    --bs-btn-border-color: var(--brand-orange);
+    --bs-btn-hover-bg: var(--brand-orange);
+    --bs-btn-hover-border-color: var(--brand-orange);
+    --bs-btn-active-bg: var(--brand-orange-dark);
+    --bs-btn-active-border-color: var(--brand-orange-dark);
+}
+
+.nav-pills {
+    --bs-nav-pills-link-active-bg: var(--brand-orange);
+}
+
+a {
+    color: var(--brand-orange-dark);
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--brand-orange);
+    box-shadow: 0 0 0 .25rem rgba(255, 102, 0, .15);
+}
+
+.badge.text-bg-success {
+    background-color: var(--brand-orange) !important;
 }
 
 .portal-shell {
@@ -71,6 +122,13 @@
 .category-summary {
     cursor: pointer;
     list-style: none;
+    border-bottom: 2px solid var(--brand-orange) !important;
+    color: var(--brand-gray-dark);
+    transition: color .15s ease;
+}
+
+.category-summary:hover {
+    color: var(--brand-orange);
 }
 
 .category-summary::before {
@@ -86,22 +144,47 @@ details[open] > .category-summary::before {
 
 /* Home page title cards */
 .title-card {
-    transition: transform .12s ease-in-out, box-shadow .12s ease-in-out;
+    border: 0;
+    border-radius: .75rem;
+    overflow: hidden;
+    transition: transform .15s ease-in-out, box-shadow .15s ease-in-out;
 }
 
 .title-card:hover,
 .title-card:focus-visible {
-    transform: translateY(-2px);
-    box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .12) !important;
+    transform: translateY(-4px);
+    box-shadow: 0 .75rem 1.5rem rgba(78, 69, 62, .18) !important;
+}
+
+.title-card:hover .title-card-banner {
+    transform: scale(1.04);
 }
 
 .title-card-banner {
     height: 8.5rem;
     object-fit: cover;
+    transition: transform .25s ease-in-out;
 }
 
 .title-card-placeholder {
-    background: linear-gradient(135deg, var(--bs-primary-bg-subtle), var(--bs-secondary-bg));
+    background: linear-gradient(135deg, #fff3ea, #efe9e4);
+    color: var(--brand-gray);
+}
+
+/* Soft page background for the card grid */
+.portal-home-bg {
+    background:
+        radial-gradient(ellipse 60rem 30rem at top right, rgba(255, 102, 0, .06), transparent),
+        radial-gradient(ellipse 50rem 25rem at bottom left, rgba(110, 98, 89, .08), transparent);
+    min-height: calc(100vh - var(--portal-navbar-height));
+}
+
+/* Search / filter toolbar as a floating card */
+.home-toolbar {
+    background: var(--bs-body-bg);
+    border-radius: .75rem;
+    box-shadow: 0 .25rem 1rem rgba(78, 69, 62, .1);
+    padding: 1rem;
 }
 
 .title-card-description {

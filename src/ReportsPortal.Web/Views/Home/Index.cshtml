@@ -5,8 +5,9 @@
 }
 @if (Model.Selected is null)
 {
+    <div class="portal-home-bg">
     <div class="container py-4">
-        <form method="get" asp-action="Index" class="row g-2 align-items-center mb-4">
+        <form method="get" asp-action="Index" class="home-toolbar row g-2 align-items-center mb-4">
             <div class="col-12 col-md">
                 <div class="input-group">
                     <input type="search" name="search" value="@Model.Search" class="form-control"
@@ -106,6 +107,7 @@
                 </div>
             </details>
         }
+    </div>
     </div>
 }
 else
